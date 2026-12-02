@@ -72,11 +72,65 @@ tag mới, gỡ cấu hình tạm ở trên. **Không commit `portal:` vào app.
 ## Phát hành phiên bản
 
 ```sh
-# cập nhật "version" trong core/package.json và codepush/package.json (cùng số)
-git commit -am "release: v1.1.0"
-git tag v1.1.0
-git push && git push --tags
+yarn release "<commit message>" <tag> [--yes] [--no-push]
+# vd: yarn release "feat(codepush): add minDownloadKbps prop" v1.1.0
 ```
+
+Chạy ở thư mục gốc repo `kits`, trên nhánh `main`.
+
+### Tham số
+
+| Tham số | Bắt buộc | Vị trí | Ý nghĩa |
+|---|---|---|---|
+| `"<commit message>"` | ✓ | thứ 1 | Message của commit phát hành, đồng thời là message của annotated tag. **Bọc trong dấu nháy** nếu có khoảng trắng. Không được rỗng. Nên theo Conventional Commits: `feat(codepush): …`, `fix(core): …`, `refactor: …`. |
+| `<tag>` | ✓ | thứ 2 | Tag phát hành, dạng **`vX.Y.Z`** (có chữ `v`, đủ 3 số — vd `v1.1.0`). Phần `X.Y.Z` được ghi vào `"version"` của mọi kit. Tag phải **chưa tồn tại** ở local và trên `origin`. Đây là giá trị app dùng trong `…&tag=vX.Y.Z`. |
+| `--yes` / `-y` | | sau tag | Bỏ bước hỏi `Tiếp tục? [y/N]` — dùng khi chạy trong CI hoặc đã chắc chắn. |
+| `--no-push` | | sau tag | Chỉ commit + tạo tag ở **local**, không push. Dùng để xem lại trước; khi sẵn sàng: `git push origin main && git push origin <tag>`. Muốn làm lại thì xoá tag local (`git tag -d <tag>`) — commit vẫn giữ. |
+| `--help` / `-h` | | sau tag | In hướng dẫn rồi thoát. Chạy `yarn release` không tham số cũng in hướng dẫn. |
+
+Hai tham số đầu theo đúng **thứ tự** (message trước, tag sau); các cờ đặt sau tag,
+thứ tự tuỳ ý và kết hợp được (`--no-push --yes`).
+
+Chọn số tag theo semver:
+
+| Thay đổi | Tăng | Ví dụ từ `v1.1.0` |
+|---|---|---|
+| Đổi tên/xoá export, đổi props theo kiểu app phải sửa code, đổi native | major | `v2.0.0` |
+| Thêm prop/API mới, app cũ vẫn chạy nguyên | minor | `v1.2.0` |
+| Sửa lỗi, tài liệu, refactor nội bộ | patch | `v1.1.1` |
+
+Ví dụ:
+
+```sh
+# phát hành bình thường (có hỏi xác nhận, có push)
+yarn release "feat(codepush): add minDownloadKbps prop" v1.1.0
+
+# chỉ làm ở local để kiểm tra trước
+yarn release "fix(core): handle empty locale" v1.1.1 --no-push
+
+# CI / không hỏi
+yarn release "chore: bump deps" v1.1.2 --yes
+```
+
+Script dừng (chưa đổi gì) khi: thiếu tham số, tag sai dạng, không ở `main`, tag đã
+có ở local hoặc `origin`, hay `main` local đang thiếu commit của `origin/main`.
+
+### Các bước script chạy
+
+`scripts/release.sh` lần lượt:
+
+1. Kiểm tra: tag dạng `vX.Y.Z`, đang ở nhánh `main`, tag chưa có ở local/origin,
+   `main` local không thiếu commit của `origin/main`.
+2. Nâng `"version"` của mọi workspace (đọc từ `workspaces`) thành `X.Y.Z` — giữ
+   nguyên định dạng file.
+3. `git add -A`, in danh sách thay đổi, hỏi xác nhận (`--yes` để bỏ qua; huỷ thì
+   bỏ stage, thay đổi vẫn còn).
+4. Commit với message đã nhập, tạo annotated tag, push `main` + tag
+   (`--no-push` để chỉ làm ở local).
+5. In sẵn các dòng `@kits/*` để dán vào `package.json` của app.
+
+Tag đã phát hành **không dời** — app và `yarn.lock` đã ghim theo nó; sửa thì ra
+tag mới.
 
 Semver: đổi API/props hoặc native → tăng major/minor; sửa lỗi → patch. Đổi native
 (Kotlin/ObjC, podspec, codegen spec) thì app phải `pod install` + rebuild, không

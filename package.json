@@ -4,6 +4,9 @@
    "private": true,
    "description": "Kit React Native dùng chung giữa các app — cài từ git qua Yarn workspaces",
    "license": "UNLICENSED",
+   "scripts": {
+      "release": "bash scripts/release.sh"
+   },
    "workspaces": [
       "core",
       "codepush"
