@@ -11,7 +11,7 @@ Không publish npm — cài thẳng từ repo git `kits` (Yarn workspace), ghim 
 ```json
 {
   "dependencies": {
-    "@kits/core": "git+ssh://git@github.com/thangvo406/kits.git#workspace=@kits/core&tag=v1.0.0"
+    "@kits/core": "https://github.com/thangvo406/kits.git#workspace=@kits/core&tag=v1.0.1"
   }
 }
 ```
@@ -20,7 +20,8 @@ Không publish npm — cài thẳng từ repo git `kits` (Yarn workspace), ghim 
 yarn install
 ```
 
-Cần Yarn 3+ (`nodeLinker: node-modules`) và SSH key có quyền đọc repo `kits`.
+Cần Yarn 3+ (`nodeLinker: node-modules`). Repo public — cài qua HTTPS không cần
+đăng nhập.
 Phát triển kit song song với app: xem README gốc của repo `kits`.
 
 Peer dependencies app phải có: `react-native`, `react-native-device-info`,

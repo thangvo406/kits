@@ -1,12 +1,12 @@
 {
   "name": "@kits/core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Device-independent kit: ScaleSize + utils (DeviceUtils, FileManager, ValidateUtils...)",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/thangvo406/kits.git",
+    "url": "git+https://github.com/thangvo406/kits.git",
     "directory": "core"
   },
   "homepage": "https://github.com/thangvo406/kits/tree/main/core#readme",

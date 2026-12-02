@@ -1,13 +1,13 @@
 {
   "name": "@kits/codepush",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "CodePush OTA kit: native bundle selection + JS gate + default UI, wrapping react-native-codepush-sdk",
   "license": "UNLICENSED",
   "author": "kits",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/thangvo406/kits.git",
+    "url": "git+https://github.com/thangvo406/kits.git",
     "directory": "codepush"
   },
   "homepage": "https://github.com/thangvo406/kits/tree/main/codepush#readme",

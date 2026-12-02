@@ -24,8 +24,7 @@ Native là nguồn duy nhất quyết định:
 ## Yêu cầu
 
 - React Native **0.76+**, New Architecture bật (đã chạy trên 0.81).
-- Yarn 3+ (cài từ git qua `#workspace=`), `nodeLinker: node-modules`; SSH key có
-  quyền đọc repo `kits`.
+- Yarn 3+ (cài từ git qua `#workspace=`), `nodeLinker: node-modules`.
 - Một CodePush server tương thích `react-native-codepush-sdk` + deployment key cho
   từng nền tảng.
 
@@ -50,13 +49,13 @@ ghim **cùng một tag**:
 ```json
 {
   "dependencies": {
-    "@kits/codepush": "git+ssh://git@github.com/thangvo406/kits.git#workspace=@kits/codepush&tag=v1.0.0",
-    "@kits/core": "git+ssh://git@github.com/thangvo406/kits.git#workspace=@kits/core&tag=v1.0.0"
+    "@kits/codepush": "https://github.com/thangvo406/kits.git#workspace=@kits/codepush&tag=v1.0.1",
+    "@kits/core": "https://github.com/thangvo406/kits.git#workspace=@kits/core&tag=v1.0.1"
   }
 }
 ```
 
-CI clone repo private cần deploy key / PAT — xem README gốc của repo `kits`.
+Repo `kits` public — cài qua HTTPS không cần đăng nhập, CI không cần bước nào thêm.
 
 ```sh
 yarn install

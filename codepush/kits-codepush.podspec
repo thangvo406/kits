@@ -12,7 +12,7 @@ Pod::Spec.new do |s|
   s.platforms    = { :ios => min_ios_version_supported }
   # Tag chung của repo kits (vX.Y.Z) — cài từ git qua Yarn workspace nên pod
   # luôn build từ source trong node_modules, field này chỉ để podspec hợp lệ.
-  s.source       = { :git => "git@github.com:thangvo406/kits.git", :tag => "v#{s.version}" }
+  s.source       = { :git => "https://github.com/thangvo406/kits.git", :tag => "v#{s.version}" }
 
   s.source_files        = "ios/**/*.{h,m,mm}"
   # Chỉ CodePushBundle.h là public (Swift `import kits_codepush` thấy được);

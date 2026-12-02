@@ -10,13 +10,14 @@ từ repo này qua **Yarn workspaces + git**, ghim theo tag.
 
 ## Cài vào app
 
-Yêu cầu: Yarn 3+ với `nodeLinker: node-modules`, SSH key có quyền đọc repo này.
+Yêu cầu: Yarn 3+ với `nodeLinker: node-modules`. Repo public nên cài qua HTTPS
+không cần đăng nhập, SSH key hay token — kể cả trên CI.
 
 ```json
 {
   "dependencies": {
-    "@kits/codepush": "git+ssh://git@github.com/thangvo406/kits.git#workspace=@kits/codepush&tag=v1.0.0",
-    "@kits/core": "git+ssh://git@github.com/thangvo406/kits.git#workspace=@kits/core&tag=v1.0.0"
+    "@kits/codepush": "https://github.com/thangvo406/kits.git#workspace=@kits/codepush&tag=v1.0.1",
+    "@kits/core": "https://github.com/thangvo406/kits.git#workspace=@kits/core&tag=v1.0.1"
   }
 }
 ```
@@ -31,27 +32,8 @@ cd ios && pod install   # khi dùng kit có native (codepush)
 - Kit ship TypeScript gốc: Metro tự transpile; Jest cần thêm `@kits` vào
   `transformIgnorePatterns`.
 - Nâng version: đổi `tag=vX.Y.Z` ở cả các dòng `@kits/*` → `yarn install`.
-
-### CI (GitHub Actions)
-
-`GITHUB_TOKEN` mặc định **không** đọc được repo private khác. Thêm một bước trước
-`yarn install`, chọn một trong hai:
-
-**Deploy key (SSH, chỉ đọc)** — tạo key, thêm public key vào *Settings → Deploy
-keys* của repo `kits`, private key vào secret `KITS_DEPLOY_KEY` của repo app:
-
-```yaml
-- uses: webfactory/ssh-agent@v0.9.0
-  with:
-    ssh-private-key: ${{ secrets.KITS_DEPLOY_KEY }}
-```
-
-**PAT (fine-grained, quyền Contents: read trên repo `kits`)** — lưu vào secret
-`KITS_TOKEN`:
-
-```yaml
-- run: git config --global url."https://x-access-token:${{ secrets.KITS_TOKEN }}@github.com/".insteadOf "git@github.com:"
-```
+- Dùng URL `https://`, **không** dùng `git+ssh://`: SSH đòi key đăng ký trên GitHub
+  kể cả với repo public. Không bao giờ nhét token vào URL — nó sẽ vào `yarn.lock`.
 
 ## Phát triển kit song song với app
 
