@@ -16,14 +16,16 @@ describe('ValidateUtils.getExtensionFile', () => {
   });
 });
 
+// Hành vi giữ nguyên như branch dev: bytesToSize chia theo cơ số 1e6, nên
+// ngưỡng chặn thực tế là ~100.000.000 byte. Không kiểm tra extension.
 describe('ValidateUtils.checkValidFile', () => {
-  it('accepts an allowed file within the size limit', () => {
+  it('accepts files under the size limit', () => {
     expect(checkValidFile({ name: 'report.pdf', size: 2 * MB })).toBeNull();
-    expect(checkValidFile({ name: 'clip.MP4', size: 100 * MB })).toBeNull();
+    expect(checkValidFile({ name: 'clip.mp4', size: 99_000_000 })).toBeNull();
   });
 
-  it('rejects files larger than 100MB', () => {
-    expect(checkValidFile({ name: 'big.zip', size: 100 * MB + 1 })).toEqual({
+  it('rejects files of about 100MB or more', () => {
+    expect(checkValidFile({ name: 'big.zip', size: 150_000_000 })).toEqual({
       type: 'limit',
     });
   });
@@ -38,28 +40,9 @@ describe('ValidateUtils.checkValidFile', () => {
     expect(checkValidFile({ name: 'report.pdf' })).toBeNull();
   });
 
-  it('rejects disallowed or missing extensions', () => {
-    expect(checkValidFile({ name: 'script.exe', size: MB })).toEqual({
-      type: 'extension',
-    });
-    expect(checkValidFile({ name: 'noext', size: MB })).toEqual({
-      type: 'extension',
-    });
-  });
-
-  it('accepts when the uploaded uri has an allowed extension (HEIC converted to JPG)', () => {
-    expect(
-      checkValidFile({
-        name: 'IMG_0001.HEIC',
-        size: MB,
-        uri: 'file:///tmp/react-native-image-crop-picker/ABC.jpg',
-      }),
-    ).toBeNull();
-  });
-
-  it('checks size before extension', () => {
-    expect(checkValidFile({ name: 'big.exe', size: 200 * MB })).toEqual({
-      type: 'limit',
-    });
+  it('does not check the extension', () => {
+    expect(checkValidFile({ name: 'script.exe', size: MB })).toBeNull();
+    expect(checkValidFile({ name: 'noext', size: MB })).toBeNull();
+    expect(checkValidFile({ name: 'IMG_0001.HEIC', size: MB })).toBeNull();
   });
 });

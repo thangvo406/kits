@@ -1,12 +1,12 @@
 {
-  "name": "kits",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Kit React Native dùng chung giữa các app — cài từ git qua Yarn workspaces",
-  "license": "UNLICENSED",
-  "workspaces": [
-    "core",
-    "codepush"
-  ],
-  "packageManager": "yarn@3.6.4"
+   "name": "kits",
+   "version": "1.0.0",
+   "private": true,
+   "description": "Kit React Native dùng chung giữa các app — cài từ git qua Yarn workspaces",
+   "license": "UNLICENSED",
+   "workspaces": [
+      "core",
+      "codepush"
+   ],
+   "packageManager": "yarn@3.6.4"
 }

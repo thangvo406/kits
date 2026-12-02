@@ -1,24 +1,24 @@
 import type {
-  CodePushKitScale,
-  CodePushKitTexts,
-  CodePushKitTheme,
-} from '../types';
+  TCodePushKitScale,
+  TCodePushKitTexts,
+  TCodePushKitTheme,
+} from '../../types';
 
 import React, { useMemo } from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, Text, TouchableOpacity, View } from 'react-native';
 
-const BACKDROP = 'rgba(0, 0, 0, 0.5)';
-const CARD_MAX_WIDTH = 360;
+import { createStyles } from './styles';
+
 const PRESSED_OPACITY = 0.7;
 
-type Properties = {
+type TProperties = {
   readonly isMandatory: boolean;
   /** Bản thường: bấm "Để sau" hoặc nút back Android. */
   readonly onLater: () => void;
   readonly onUpdate: () => void;
-  readonly scale: CodePushKitScale;
-  readonly updateTexts: CodePushKitTexts;
-  readonly theme: CodePushKitTheme;
+  readonly scale: TCodePushKitScale;
+  readonly updateTexts: TCodePushKitTexts;
+  readonly theme: TCodePushKitTheme;
   readonly visible: boolean;
 };
 
@@ -34,7 +34,7 @@ function UpdatePrompt({
   updateTexts,
   theme,
   visible,
-}: Properties) {
+}: TProperties) {
   const styles = useMemo(() => createStyles(theme, scale), [scale, theme]);
 
   return (
@@ -82,57 +82,3 @@ function UpdatePrompt({
 }
 
 export default React.memo(UpdatePrompt);
-
-function createStyles(theme: CodePushKitTheme, scale: CodePushKitScale) {
-  return StyleSheet.create({
-    actions: {
-      flexDirection: 'row',
-      gap: scale(12),
-      justifyContent: 'flex-end',
-      marginTop: scale(20),
-    },
-    backdrop: {
-      alignItems: 'center',
-      backgroundColor: BACKDROP,
-      flex: 1,
-      justifyContent: 'center',
-      padding: scale(24),
-    },
-    button: {
-      borderRadius: scale(8),
-      paddingHorizontal: scale(16),
-      paddingVertical: scale(10),
-    },
-    card: {
-      backgroundColor: theme.background,
-      borderRadius: scale(12),
-      maxWidth: scale(CARD_MAX_WIDTH),
-      padding: scale(20),
-      width: '100%',
-    },
-    description: {
-      color: theme.textSecondary,
-      fontSize: scale(14),
-      lineHeight: scale(20),
-      marginTop: scale(8),
-    },
-    laterText: {
-      color: theme.textSecondary,
-      fontSize: scale(14),
-      fontWeight: '600',
-    },
-    primaryButton: {
-      backgroundColor: theme.primary,
-    },
-    title: {
-      color: theme.text,
-      fontSize: scale(17),
-      fontWeight: '700',
-    },
-    updateText: {
-      color: theme.background,
-      fontSize: scale(14),
-      fontWeight: '600',
-    },
-  });
-}

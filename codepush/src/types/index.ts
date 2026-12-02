@@ -3,22 +3,22 @@ import type { ImageSourcePropType, StatusBarStyle } from 'react-native';
 import type { UpdatePackage } from 'react-native-codepush-sdk';
 
 /** Bản cập nhật server trả về (re-export từ SDK để app không import SDK). */
-export type CodePushKitUpdate = UpdatePackage;
+export type TCodePushKitUpdate = UpdatePackage;
 
 /**
  * Storage ĐỒNG BỘ và BỀN VỮNG — truyền thẳng instance MMKV (vd `AppStorage`),
  * kit tự gọi getString/set. Lưu hash bản đã cài để launch sau không cài lại
  * cùng một bản — storage in-memory sẽ gây vòng lặp restart.
  */
-export type CodePushKitStorage = {
+export type TCodePushKitStorage = {
   readonly getString: (key: string) => string | undefined;
   readonly set: (key: string, value: string) => void;
 };
 
 /** Release không có debugger nên app nên ghi log ra file. */
-export type CodePushKitLogger = (tag: string, message: string) => void;
+export type TCodePushKitLogger = (tag: string, message: string) => void;
 
-export type CodePushKitConfig = {
+export type TCodePushKitConfig = {
   readonly deploymentKeyAndroid: string;
   readonly deploymentKeyIOS: string;
   /** Thời gian tối đa RNFS chờ tải bundle (cần patch SDK). Mặc định 300000. */
@@ -27,7 +27,7 @@ export type CodePushKitConfig = {
   readonly serverUrl: string;
 };
 
-export type CodePushKitTexts = {
+export type TCodePushKitTexts = {
   readonly installingTitle: string;
   readonly updateAvailableDesc: string;
   readonly updateAvailableTitle: string;
@@ -38,7 +38,7 @@ export type CodePushKitTexts = {
   readonly updatingTitle: string;
 };
 
-export type CodePushKitTheme = {
+export type TCodePushKitTheme = {
   readonly background: string;
   /** Màu thanh tiến độ, nút chính của popup. */
   readonly primary: string;
@@ -49,21 +49,21 @@ export type CodePushKitTheme = {
   readonly track: string;
 };
 
-export type CodePushKitScale = (size: number) => number;
+export type TCodePushKitScale = (size: number) => number;
 
-export type CodePushGatePhase =
+export type TCodePushGatePhase =
   | 'checking'
   | 'downloading'
   | 'installing'
   | 'ready';
 
-export type CodePushKitProgressState = {
+export type TCodePushKitProgressState = {
   readonly phase: 'downloading' | 'installing';
   /** 0–100. 0 khi chưa có tick nào (UI nên hiện thanh indeterminate). */
   readonly progress: number;
 };
 
-export type CodePushKitDebugOptions = {
+export type TCodePushKitDebugOptions = {
   /**
    * Bỏ qua guard "đã cài bản này": chạy lại pipeline thật kể cả khi đã ở bản
    * mới nhất. Không restart sau khi cài để tránh vòng lặp. KHÔNG commit true.
@@ -80,13 +80,13 @@ export type CodePushKitDebugOptions = {
  * Hỏi người dùng có cập nhật không. Gọi `confirm()` khi họ đồng ý — kit sẽ tải,
  * hiện màn tiến độ, cài rồi restart.
  */
-export type CodePushKitUpdateHandler = (
-  update: CodePushKitUpdate,
+export type TCodePushKitUpdateHandler = (
+  update: TCodePushKitUpdate,
   confirm: () => void,
 ) => void;
 
-export type CodePushKitRenderProgress = (
-  state: CodePushKitProgressState,
+export type TCodePushKitRenderProgress = (
+  state: TCodePushKitProgressState,
 ) => ReactNode;
 
-export type CodePushKitImageUpdateSource = ImageSourcePropType;
+export type TCodePushKitImageUpdateSource = ImageSourcePropType;

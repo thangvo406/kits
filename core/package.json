@@ -1,23 +1,24 @@
 {
-  "name": "@kits/core",
-  "version": "1.0.1",
-  "private": true,
-  "description": "Device-independent kit: ScaleSize + utils (DeviceUtils, FileManager, ValidateUtils...)",
-  "license": "UNLICENSED",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/thangvo406/kits.git",
-    "directory": "core"
-  },
-  "homepage": "https://github.com/thangvo406/kits/tree/main/core#readme",
-  "main": "index.ts",
-  "react-native": "index.ts",
-  "types": "index.ts",
-  "peerDependencies": {
-    "dayjs": "*",
-    "lodash": "*",
-    "react-native": "*",
-    "react-native-device-info": "*",
-    "react-native-fs": "*"
-  }
+   "name": "@kits/core",
+   "version": "1.0.1",
+   "private": true,
+   "description": "Device-independent kit: ScaleSize + utils (DeviceUtils, FileManager, ValidateUtils...)",
+   "license": "UNLICENSED",
+   "author": "Thang Vo",
+   "repository": {
+      "type": "git",
+      "url": "git+https://github.com/thangvo406/kits.git",
+      "directory": "core"
+   },
+   "homepage": "https://github.com/thangvo406/kits/tree/main/core#readme",
+   "main": "index.ts",
+   "react-native": "index.ts",
+   "types": "index.ts",
+   "peerDependencies": {
+      "dayjs": "*",
+      "lodash": "*",
+      "react-native": "*",
+      "react-native-device-info": "*",
+      "react-native-fs": "*"
+   }
 }

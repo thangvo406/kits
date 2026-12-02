@@ -49,8 +49,25 @@ app sang bản local:
 yarn install   # portal là symlink — sửa code trong kit thấy ngay
 ```
 
+Repo `kits` nằm **ngoài** thư mục app và không có `node_modules`, nên các công cụ
+đi theo symlink sang `../kits` sẽ không tìm thấy `react` / `react-native`. Tạm
+thêm (không commit):
+
+- **Metro** (`metro.config.js` của app) — theo dõi thư mục kits và resolve
+  dependency từ `node_modules` của app:
+
+  ```js
+  const path = require('path');
+  // ...
+  config.watchFolders = [path.resolve(__dirname, '../kits')];
+  config.resolver.nodeModulesPaths = [path.resolve(__dirname, 'node_modules')];
+  ```
+
+- **TypeScript**: chạy `tsc --noEmit --preserveSymlinks` (hoặc tạm thêm
+  `"preserveSymlinks": true` vào `tsconfig.json`).
+
 Xong thì commit + tag bản mới ở repo `kits`, trả dependency của app về URL git với
-tag mới. **Không commit `portal:` vào app.**
+tag mới, gỡ cấu hình tạm ở trên. **Không commit `portal:` vào app.**
 
 ## Phát hành phiên bản
 

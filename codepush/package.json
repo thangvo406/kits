@@ -1,37 +1,37 @@
 {
-  "name": "@kits/codepush",
-  "version": "1.0.1",
-  "private": true,
-  "description": "CodePush OTA kit: native bundle selection + JS gate + default UI, wrapping react-native-codepush-sdk",
-  "license": "UNLICENSED",
-  "author": "kits",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/thangvo406/kits.git",
-    "directory": "codepush"
-  },
-  "homepage": "https://github.com/thangvo406/kits/tree/main/codepush#readme",
-  "main": "src/index.ts",
-  "react-native": "src/index.ts",
-  "types": "src/index.ts",
-  "codegenConfig": {
-    "name": "RNKitsCodePushSpec",
-    "type": "modules",
-    "jsSrcsDir": "src",
-    "android": {
-      "javaPackageName": "com.kits.codepush"
-    },
-    "ios": {
-      "modulesProvider": {
-        "CodePushKit": "CodePushKit"
+   "name": "@kits/codepush",
+   "version": "1.0.1",
+   "private": true,
+   "description": "CodePush OTA kit: native bundle selection + JS gate + default UI, wrapping react-native-codepush-sdk",
+   "license": "UNLICENSED",
+   "author": "Thang Vo",
+   "repository": {
+      "type": "git",
+      "url": "git+https://github.com/thangvo406/kits.git",
+      "directory": "codepush"
+   },
+   "homepage": "https://github.com/thangvo406/kits/tree/main/codepush#readme",
+   "main": "src/index.ts",
+   "react-native": "src/index.ts",
+   "types": "src/index.ts",
+   "codegenConfig": {
+      "name": "RNKitsCodePushSpec",
+      "type": "modules",
+      "jsSrcsDir": "src/native",
+      "android": {
+         "javaPackageName": "com.kits.codepush"
+      },
+      "ios": {
+         "modulesProvider": {
+            "CodePushKit": "CodePushKit"
+         }
       }
-    }
-  },
-  "peerDependencies": {
-    "@kits/core": "*",
-    "react": "*",
-    "react-native": "*",
-    "react-native-codepush-sdk": "*",
-    "react-native-mmkv": "*"
-  }
+   },
+   "peerDependencies": {
+      "@kits/core": "*",
+      "react": "*",
+      "react-native": "*",
+      "react-native-codepush-sdk": "*",
+      "react-native-mmkv": "*"
+   }
 }

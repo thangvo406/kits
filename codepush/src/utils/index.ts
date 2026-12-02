@@ -1,4 +1,4 @@
-import { MIN_DOWNLOAD_TIMEOUT_MS } from './defaults';
+import { MIN_DOWNLOAD_TIMEOUT_MS } from '../constants';
 
 /** Bundle đang chạy là bản kèm theo store, chưa nhận OTA nào. */
 export const STORE_BUNDLE_LABEL = '';
@@ -48,6 +48,7 @@ export const getDownloadTimeoutMs = (
   return Math.max(MIN_DOWNLOAD_TIMEOUT_MS, transferMs + bufferMs);
 };
 
+/** Chuỗi log đầy đủ (message + stack) cho lỗi bất kỳ — dùng khi ghi logger. */
 export const errorToMessage = (error: unknown): string =>
   error instanceof Error
     ? `${error.message}\n${error.stack ?? ''}`

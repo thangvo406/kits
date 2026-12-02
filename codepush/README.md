@@ -153,7 +153,7 @@ Bọc root app bằng `CodePushKitProvider`. Đặt **bên trong** Redux/Persist
 storage cần) và **bao ngoài** navigator, để navigator chưa mount cho tới khi gate mở.
 
 ```tsx
-import type { CodePushKitConfig, CodePushKitTexts } from '@kits/codepush';
+import type { TCodePushKitConfig, TCodePushKitTexts } from '@kits/codepush';
 
 import { CodePushKitProvider } from '@kits/codepush';
 import SplashScreen from 'react-native-splash-screen';
@@ -165,7 +165,7 @@ const onUpdateStart = () => {
   SplashScreen.hide();
 };
 
-const CONFIG: CodePushKitConfig = {
+const CONFIG: TCodePushKitConfig = {
   deploymentKeyAndroid: 'xxx',
   deploymentKeyIOS: 'yyy',
   serverUrl: 'https://code-push.example.com', // KHÔNG có dấu / cuối
@@ -174,7 +174,7 @@ const CONFIG: CodePushKitConfig = {
 function App() {
   const { t } = useTranslation();
 
-  const texts = useMemo<CodePushKitTexts>(
+  const texts = useMemo<TCodePushKitTexts>(
     () => ({
       installingTitle: t('code_push.installing_title'),
       updateAvailableDesc: t('code_push.update_available_desc'),
@@ -207,22 +207,24 @@ function App() {
 |---|---|---|
 | `config` | ✓ | `deploymentKeyAndroid`, `deploymentKeyIOS`, `serverUrl`, `downloadReadTimeoutMs?` |
 | `storage` | | Instance MMKV của app (vd `AppStorage`) — kit tự gọi `getString`/`set` để lưu hash bản đã cài. Không truyền → MMKV riêng của kit (id `kits-codepush`) |
-| `updateTexts` | | `Partial<CodePushKitTexts>` — chuỗi hiển thị cho UI mặc định (popup hỏi cập nhật + màn tiến độ); key thiếu lấy từ `DEFAULT_TEXTS` (tiếng Anh) |
+| `updateTexts` | | `Partial<TCodePushKitTexts>` — chuỗi hiển thị cho UI mặc định (popup hỏi cập nhật + màn tiến độ); key thiếu lấy từ `DEFAULT_TEXTS` (tiếng Anh) |
 | `logger` | | `(tag, message) => void`. Không truyền → ghi file qua `FileManager.appendLog` của `@kits/core` |
 | `onUpdateStart` | | Gọi ngay trước khi hiện màn tiến độ lúc launch — thường để ẩn splash native |
 | `onUpdateAvailable` | | `(update, confirm) => void` — thay popup mặc định khi phát hiện update giữa phiên |
 | `renderProgress` | | `({ phase, progress }) => ReactNode` — thay màn tiến độ mặc định |
-| `theme` | | `Partial<CodePushKitTheme>` — `background`, `primary`, `track`, `text`, `textSecondary`, `statusBarStyle`; key thiếu lấy từ `DEFAULT_THEME` |
+| `theme` | | `Partial<TCodePushKitTheme>` — `background`, `primary`, `track`, `text`, `textSecondary`, `statusBarStyle`; key thiếu lấy từ `DEFAULT_THEME` |
 | `scale` | | `(size: number) => number`. Không truyền → `ScaleSize` của `@kits/core` |
 | `sourceImageUpdate` | | Ảnh nền màn tiến độ, nên trùng splash native (vd `{ uri: 'img_splash_screen' }`) |
+| `minDownloadKbps` | | Tốc độ tải tối thiểu (KB/s) còn chấp nhận chờ khi tải bundle lúc launch — dưới mức này thì bỏ cuộc, mở app bằng bundle cũ. Mặc định `20` (`MIN_DOWNLOAD_KBPS`) |
 | `debug` | | `{ mockUpdateScreen?, forceReinstall? }` — chỉ dùng khi dev, xem bên dưới |
 
 > **Storage:** app đã từng lưu hash vào MMKV của mình thì nên truyền đúng instance
 > đó. Đổi sang MMKV mặc định của kit, máy cũ sẽ không thấy hash cũ và cài lại bản
 > hiện tại một lần.
 >
-> **Timeout tải** là hằng nội bộ, app không cấu hình: chấp nhận tốc độ tối thiểu
-> 20 KB/s + 30s overhead, tối thiểu 30s (xem `getDownloadTimeoutMs`).
+> **Timeout tải** = `packageSize / minDownloadKbps` + 30s overhead, tối thiểu 30s
+> (xem `getDownloadTimeoutMs`). Chỉ `minDownloadKbps` cấu hình được; overhead và
+> mức tối thiểu là hằng nội bộ.
 
 ### Ghi đè UI
 
@@ -307,6 +309,41 @@ const version = bundleLabel ? `${appVersion} (${bundleLabel})` : appVersion;
 | `mockUpdateScreen` | Chạy màn tiến độ giả 0 → 100% → installing → vào app. Không gọi server. Chạy được cả Debug |
 | `forceReinstall` | Chạy pipeline thật kể cả khi đã ở bản mới nhất. Không restart sau khi cài để tránh vòng lặp |
 
+## Cấu trúc thư mục
+
+```
+codepush/
+├── package.json · kits-codepush.podspec · README.md · patches/
+├── android/ · ios/                      # TurboModule + CodePushBundle (chọn bundle lúc launch)
+└── src/
+    ├── index.ts                         # public API — barrel DUY NHẤT
+    ├── native/
+    │   ├── NativeCodePushKit.ts         # codegen spec (jsSrcsDir = src/native)
+    │   └── CodePushNativeToReact.ts     # cầu nối native → JS (isEnabled)
+    ├── constants/index.ts               # timeout, key, mock, DEFAULT_TEXTS, DEFAULT_THEME + adapter mặc định (logger/scale/storage)
+    ├── types/index.ts                   # toàn bộ type public
+    ├── utils/index.ts                   # withTimeout, getDownloadTimeoutMs, STORE_BUNDLE_LABEL, errorToMessage
+    ├── hooks/
+    │   ├── useCodePushGate.ts
+    │   └── useBundleLabel.ts
+    └── components/
+        ├── index.ts                     # barrel — ngoài components chỉ import từ đây
+        ├── CodePushKitProvider.tsx      # public: bọc SDK Provider
+        ├── CodePushKitGate.tsx          # nội bộ: phase → render
+        ├── UpdateProgressView/          # index.tsx · IndeterminateBar.tsx · styles.ts
+        └── UpdatePrompt/                # index.tsx · styles.ts
+```
+
+Quy ước:
+- App chỉ import từ `@kits/codepush` (`src/index.ts`). Trong kit, import thẳng file
+  bằng đường dẫn tương đối — không đi qua barrel, không dùng alias của app.
+- Ngoài thư mục `components/` chỉ import component từ `components/index.ts`; file
+  bên trong `components/` import thẳng lẫn nhau (tránh vòng import qua barrel).
+- Phụ thuộc một chiều: `components → hooks → native / utils / constants → types`.
+- Chỉ `native/CodePushNativeToReact.ts` đọc TurboModule; phần còn lại gọi qua nó.
+- Codegen chỉ quét `src/native` — file spec phải tên `Native*.ts` và nằm ở đây.
+- Test đặt cạnh file: `utils/index.test.ts`, `hooks/useCodePushGate.test.ts`.
+
 ## Quy tắc cho kit
 
 Xem README gốc của repo `kits` (peer dependencies, không import code app, phát
@@ -320,6 +357,6 @@ triển song song với app, quy ước tag).
 | JS báo không tìm thấy native module `CodePushKit` | Chưa `pod install` / chưa rebuild native sau khi thêm package. Kiểm `npx react-native config` |
 | App cài lại cùng một bản và restart liên tục | `storage` không bền vững (in-memory) hoặc `set` lỗi. Dùng MMKV hoặc storage đồng bộ tương đương. Kit lưu hash ở key `CODE_PUSH_LAST_RESTART_HASH_KEY` |
 | Swift báo `No such module 'kits_codepush'` | Chưa `pod install` lại sau khi thêm package. Hoặc import qua bridging header: `#import <kits-codepush/CodePushBundle.h>` rồi bỏ dòng `import kits_codepush` |
-| Tải update luôn timeout | Thiếu patch `readTimeout` của SDK, hoặc mạng thực tế chậm hơn 20 KB/s (hằng `MIN_DOWNLOAD_KBPS` trong `defaults.ts`) |
+| Tải update luôn timeout | Thiếu patch `readTimeout` của SDK, hoặc mạng thực tế chậm hơn `minDownloadKbps` (mặc định 20 KB/s) — hạ prop này xuống |
 | Release vẫn chạy bundle cũ sau khi cài | Chưa gọi `CodePushBundle` ở `AppDelegate`/`MainApplication` — native không trỏ tới bundle OTA |
 | Màn hình trắng lúc mở app | Splash bị ẩn trước khi gate mở. Chỉ ẩn splash trong `onUpdateStart` hoặc ở màn đầu tiên sau gate |

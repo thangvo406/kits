@@ -1,79 +1,81 @@
 import type {
-  CodePushKitConfig,
-  CodePushKitDebugOptions,
-  CodePushKitLogger,
-  CodePushKitRenderProgress,
-  CodePushKitScale,
-  CodePushKitImageUpdateSource,
-  CodePushKitStorage,
-  CodePushKitTexts,
-  CodePushKitTheme,
-  CodePushKitUpdate,
-  CodePushKitUpdateHandler,
-} from './types';
-import type { ComponentProps, PropsWithChildren } from 'react';
+  TCodePushKitDebugOptions,
+  TCodePushKitImageUpdateSource,
+  TCodePushKitLogger,
+  TCodePushKitRenderProgress,
+  TCodePushKitScale,
+  TCodePushKitStorage,
+  TCodePushKitTexts,
+  TCodePushKitTheme,
+  TCodePushKitUpdate,
+  TCodePushKitUpdateHandler,
+} from '../types';
+import type { PropsWithChildren } from 'react';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CodePushProvider } from 'react-native-codepush-sdk';
 
 import {
-  DEFAULT_DOWNLOAD_READ_TIMEOUT_MS,
   DEFAULT_LOGGER,
   DEFAULT_SCALE,
   DEFAULT_TEXTS,
   DEFAULT_THEME,
-} from './defaults';
-import UpdateProgressView from './ui/UpdateProgressView';
-import UpdatePrompt from './ui/UpdatePrompt';
-import { useCodePushGate } from './useCodePushGate';
+  MIN_DOWNLOAD_KBPS,
+} from '../constants';
+import { useCodePushGate } from '../hooks/useCodePushGate';
+import UpdateProgressView from './UpdateProgressView';
+import UpdatePrompt from './UpdatePrompt';
 
-type SdkConfig = ComponentProps<typeof CodePushProvider>['config'];
-
-type PendingPrompt = {
+type TPendingPrompt = {
   readonly confirm: () => void;
-  readonly update: CodePushKitUpdate;
+  readonly update: TCodePushKitUpdate;
 };
 
-type GateProperties = PropsWithChildren<{
-  readonly debug?: CodePushKitDebugOptions;
+export type TCodePushKitGateProps = PropsWithChildren<{
+  readonly debug?: TCodePushKitDebugOptions;
   /** Không truyền → ghi file qua FileManager của @kits/core. */
-  readonly logger?: CodePushKitLogger;
+  readonly logger?: TCodePushKitLogger;
+  /** Tốc độ tải tối thiểu (KB/s) để tính timeout tải. Mặc định MIN_DOWNLOAD_KBPS. */
+  readonly minDownloadKbps?: number;
   /** Thay popup mặc định. Không truyền → kit tự hiện `UpdatePrompt`. */
-  readonly onUpdateAvailable?: CodePushKitUpdateHandler;
+  readonly onUpdateAvailable?: TCodePushKitUpdateHandler;
   /** Gọi ngay trước khi hiện màn tiến độ lúc launch — thường để ẩn splash. */
   readonly onUpdateStart?: () => void;
   /** Thay màn tiến độ mặc định. */
-  readonly renderProgress?: CodePushKitRenderProgress;
+  readonly renderProgress?: TCodePushKitRenderProgress;
   /** Scale kích thước UI mặc định. Không truyền → ScaleSize của @kits/core. */
-  readonly scale?: CodePushKitScale;
+  readonly scale?: TCodePushKitScale;
   /** Ảnh nền màn tiến độ, nên trùng splash native. */
-  readonly sourceImageUpdate?: CodePushKitImageUpdateSource;
+  readonly sourceImageUpdate?: TCodePushKitImageUpdateSource;
   /** Instance MMKV (vd AppStorage). Không truyền → MMKV riêng của kit. */
-  readonly storage?: CodePushKitStorage;
-  readonly updateTexts?: Partial<CodePushKitTexts>;
-  readonly theme?: Partial<CodePushKitTheme>;
+  readonly storage?: TCodePushKitStorage;
+  readonly theme?: Partial<TCodePushKitTheme>;
+  readonly updateTexts?: Partial<TCodePushKitTexts>;
 }>;
 
-export type CodePushKitProviderProps = {
-  readonly config: CodePushKitConfig;
-} & GateProperties;
-
+/**
+ * Giữ children (navigator) chưa mount tới khi check + install update xong.
+ *
+ * - `checking`: chưa render gì, để splash native đứng nguyên.
+ * - `downloading` / `installing`: màn tiến độ (`renderProgress` hoặc mặc định).
+ * - `ready`: render children (+ popup mặc định khi có update giữa phiên).
+ */
 function CodePushKitGate({
   children,
   debug,
   logger = DEFAULT_LOGGER,
+  minDownloadKbps = MIN_DOWNLOAD_KBPS,
   onUpdateAvailable,
   onUpdateStart,
   renderProgress,
   scale = DEFAULT_SCALE,
   sourceImageUpdate,
   storage,
-  updateTexts,
   theme,
-}: GateProperties) {
-  const [pendingPrompt, setPendingPrompt] = useState<PendingPrompt | undefined>(
-    undefined,
-  );
+  updateTexts,
+}: TCodePushKitGateProps) {
+  const [pendingPrompt, setPendingPrompt] = useState<
+    TPendingPrompt | undefined
+  >(undefined);
 
   const mergedUpdateTexts = useMemo(
     () => ({ ...DEFAULT_TEXTS, ...updateTexts }),
@@ -81,7 +83,7 @@ function CodePushKitGate({
   );
   const mergedTheme = useMemo(() => ({ ...DEFAULT_THEME, ...theme }), [theme]);
 
-  const showDefaultPrompt = useCallback<CodePushKitUpdateHandler>(
+  const showDefaultPrompt = useCallback<TCodePushKitUpdateHandler>(
     (update, confirm) => {
       setPendingPrompt({ confirm, update });
     },
@@ -91,6 +93,7 @@ function CodePushKitGate({
   const { phase, progress } = useCodePushGate({
     debug,
     logger,
+    minDownloadKbps,
     onUpdateAvailable: onUpdateAvailable ?? showDefaultPrompt,
     onUpdateStart,
     storage,
@@ -124,8 +127,8 @@ function CodePushKitGate({
         progress={progress}
         scale={scale}
         sourceImageUpdate={sourceImageUpdate}
-        updateTexts={mergedUpdateTexts}
         theme={mergedTheme}
+        updateTexts={mergedUpdateTexts}
       />
     );
   }
@@ -139,8 +142,8 @@ function CodePushKitGate({
           onLater={onPromptLater}
           onUpdate={onPromptUpdate}
           scale={scale}
-          updateTexts={mergedUpdateTexts}
           theme={mergedTheme}
+          updateTexts={mergedUpdateTexts}
           visible
         />
       ) : undefined}
@@ -148,32 +151,4 @@ function CodePushKitGate({
   );
 }
 
-function CodePushKitProvider({
-  config,
-  ...gateProps
-}: CodePushKitProviderProps) {
-  const sdkConfig = useMemo<SdkConfig>(
-    () => ({
-      checkFrequency: 'ON_APP_START',
-      deploymentKeyAndroid: config.deploymentKeyAndroid,
-      deploymentKeyIOS: config.deploymentKeyIOS,
-      downloadReadTimeoutMs:
-        config.downloadReadTimeoutMs ?? DEFAULT_DOWNLOAD_READ_TIMEOUT_MS,
-      installMode: 'ON_NEXT_RESTART',
-      serverUrl: config.serverUrl,
-    }),
-    [config],
-  );
-
-  return (
-    <CodePushProvider
-      autoCheck={false}
-      checkOnResume={false}
-      config={sdkConfig}
-    >
-      <CodePushKitGate {...gateProps} />
-    </CodePushProvider>
-  );
-}
-
-export default CodePushKitProvider;
+export default CodePushKitGate;
