@@ -1,0 +1,36 @@
+// Module Android của @kits/codepush. Plugin com.facebook.react chạy codegen từ
+// ../src/NativeCodePushKit.ts, sinh NativeCodePushKitSpec vào
+// build/generated/source/codegen (Java + JNI cho autolinking của app).
+
+def safeExtGet(prop, fallback) {
+  rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+}
+
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+android {
+  namespace "com.kits.codepush"
+  compileSdkVersion safeExtGet("compileSdkVersion", 36)
+
+  defaultConfig {
+    minSdkVersion safeExtGet("minSdkVersion", 24)
+    targetSdkVersion safeExtGet("targetSdkVersion", 36)
+  }
+}
+
+react {
+  jsRootDir = file("../src")
+  libraryName = "RNKitsCodePushSpec"
+  codegenJavaPackageName = "com.kits.codepush"
+}
+
+repositories {
+  google()
+  mavenCentral()
+}
+
+dependencies {
+  implementation("com.facebook.react:react-android")
+}
