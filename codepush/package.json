@@ -7,10 +7,10 @@
   "author": "kits",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/<org>/kits.git",
+    "url": "git+ssh://git@github.com/thangvo406/kits.git",
     "directory": "codepush"
   },
-  "homepage": "https://github.com/<org>/kits/tree/main/codepush#readme",
+  "homepage": "https://github.com/thangvo406/kits/tree/main/codepush#readme",
   "main": "src/index.ts",
   "react-native": "src/index.ts",
   "types": "src/index.ts",

@@ -50,8 +50,8 @@ ghim **cùng một tag**:
 ```json
 {
   "dependencies": {
-    "@kits/codepush": "git+ssh://git@github.com/<org>/kits.git#workspace=@kits/codepush&tag=v1.0.0",
-    "@kits/core": "git+ssh://git@github.com/<org>/kits.git#workspace=@kits/core&tag=v1.0.0"
+    "@kits/codepush": "git+ssh://git@github.com/thangvo406/kits.git#workspace=@kits/codepush&tag=v1.0.0",
+    "@kits/core": "git+ssh://git@github.com/thangvo406/kits.git#workspace=@kits/core&tag=v1.0.0"
   }
 }
 ```

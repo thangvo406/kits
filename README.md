@@ -8,9 +8,6 @@ từ repo này qua **Yarn workspaces + git**, ghim theo tag.
 | [`@kits/core`](core/README.md) | `ScaleSize` + utils (`DeviceUtils`, `FileManager`, `ValidateUtils`, `CommonUtils`, `NumberUtils`) |
 | [`@kits/codepush`](codepush/README.md) | CodePush OTA: native chọn bundle + JS gate + UI mặc định (bọc `react-native-codepush-sdk`) |
 
-> Thay `<org>` trong tài liệu và metadata bằng org GitHub thật:
-> `grep -rl "<org>" . --exclude-dir=node_modules`
-
 ## Cài vào app
 
 Yêu cầu: Yarn 3+ với `nodeLinker: node-modules`, SSH key có quyền đọc repo này.
@@ -18,8 +15,8 @@ Yêu cầu: Yarn 3+ với `nodeLinker: node-modules`, SSH key có quyền đọc
 ```json
 {
   "dependencies": {
-    "@kits/codepush": "git+ssh://git@github.com/<org>/kits.git#workspace=@kits/codepush&tag=v1.0.0",
-    "@kits/core": "git+ssh://git@github.com/<org>/kits.git#workspace=@kits/core&tag=v1.0.0"
+    "@kits/codepush": "git+ssh://git@github.com/thangvo406/kits.git#workspace=@kits/codepush&tag=v1.0.0",
+    "@kits/core": "git+ssh://git@github.com/thangvo406/kits.git#workspace=@kits/core&tag=v1.0.0"
   }
 }
 ```

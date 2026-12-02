@@ -6,10 +6,10 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/<org>/kits.git",
+    "url": "git+ssh://git@github.com/thangvo406/kits.git",
     "directory": "core"
   },
-  "homepage": "https://github.com/<org>/kits/tree/main/core#readme",
+  "homepage": "https://github.com/thangvo406/kits/tree/main/core#readme",
   "main": "index.ts",
   "react-native": "index.ts",
   "types": "index.ts",
